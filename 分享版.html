@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>规则库案例匹配与复核 · 分享版</title>
+<style>
+:root{--ink:#1a1a1a;--sub:#5b6470;--line:#e3e6eb;--accent:#1f4e79;--bg:#f7f8fa;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.85;font-size:15.5px;}
+.wrap{max-width:860px;margin:0 auto;background:#fff;padding:64px 72px 96px;
+box-shadow:0 1px 3px rgba(0,0,0,.06);}
+h1{font-size:26px;line-height:1.4;margin:56px 0 20px;padding-bottom:12px;
+border-bottom:2px solid var(--accent);color:var(--accent);}
+h1:first-child{margin-top:0;}
+h2{font-size:20px;margin:38px 0 14px;color:#12365a;}
+h3{font-size:17px;margin:28px 0 10px;color:#22405f;}
+h4{font-size:15.5px;margin:22px 0 8px;color:#33475e;}
+p{margin:11px 0;}
+ul,ol{margin:11px 0 11px 4px;padding-left:24px;}
+li{margin:5px 0;}
+blockquote{margin:16px 0;padding:12px 18px;background:#f2f6fa;
+border-left:3px solid var(--accent);color:#2b3a4a;}
+blockquote p{margin:0;}
+code{background:#eef1f5;padding:1.5px 5px;border-radius:3px;
+font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13px;}
+pre{background:#1e2733;color:#e6edf3;padding:16px 18px;border-radius:6px;
+overflow-x:auto;margin:16px 0;}
+pre code{background:none;color:inherit;padding:0;font-size:13px;line-height:1.7;}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;}
+th{background:#eef2f7;font-weight:600;color:#1f3c5c;}
+tr:nth-child(even) td{background:#fafbfc;}
+hr{border:0;border-top:1px solid var(--line);margin:46px 0;}
+a{color:var(--accent);}
+ul.check{list-style:none;padding-left:6px;}
+@media print{
+body{background:#fff;font-size:11.5pt;}
+.wrap{box-shadow:none;padding:0;max-width:none;}
+h1{page-break-after:avoid;}
+table,pre,blockquote{page-break-inside:avoid;}
+}
+</style>
+</head>
+<body><div class="wrap">
+<h1>规则库案例匹配与复核 · 分享版</h1>
+<blockquote>单文件版，把 <code>SKILL.md</code> 与 <code>references/</code> 八份文档合并成一份，便于转发阅读。<br>GitHub：https://github.com/symbolccc/legal-case-matching</blockquote>
+<h2>这份东西解决什么问题</h2>
+<p>规则库里每条规则都配了&quot;正向特征&quot;和&quot;负向特征&quot;，但案例找不到、或者找到了客户一核就不对。</p>
+<p>这份文档固化的不是案例，是<strong>找案例和核案例的方法</strong>：怎么把规则改写成判决书会写的话、怎么判断一份判决算不算命中、找不到时属于哪一类结构性无解。</p>
+<h2>导读</h2>
+<table><thead><tr><th>你遇到的情况</th><th>看哪一部分</th></tr></thead><tbody>
+<tr><td>第一次用，想了解整体流程</td><td>第一部分 总览</td></tr>
+<tr><td>不知道表格哪一列能写、哪一列不能动</td><td>第二部分 列位契约</td></tr>
+<tr><td>检索结果分数低、老跑偏</td><td>第三部分 检索判据</td></tr>
+<tr><td>正向特征检索不到</td><td>第四部分 正向改写公式</td></tr>
+<tr><td>负向特征检索不到</td><td>第八部分 负向特征案例（<strong>最常被误解的一节</strong>）</td></tr>
+<tr><td>判定&quot;没有案例&quot;之前</td><td>第五部分 失败分型</td></tr>
+<tr><td>补偿/赔偿、撤销/确认违法分不清</td><td>第六部分 易混概念</td></tr>
+<tr><td>要写汇报、要固定格式</td><td>第七部分 输出模板</td></tr>
+<tr><td>交付前自检</td><td>第九部分 验收清单</td></tr>
+</tbody></table>
+<hr>
+<h1>第一部分　总览：两条流水线与四条红线</h1>
+<h2>规则库案例匹配与复核</h2>
+<p>把&quot;规则 ↔ 案例&quot;的逐条核对做成可复用流程。表里有<strong>两条流水线</strong>，规则不同，不能混用。</p>
+<h3>两条流水线</h3>
+<table><thead><tr><th>环节</th><th>正向流水线</th><th>负向流水线</th></tr></thead><tbody>
+<tr><td>规则</td><td>C 种子规则 → <strong>D 正向特征</strong></td><td>C 种子规则 → <strong>I 负向特征</strong></td></tr>
+<tr><td>改写</td><td>E</td><td>J</td></tr>
+<tr><td>案例</td><td>F</td><td>K</td></tr>
+<tr><td>说明</td><td>判定写在回复里</td><td><strong>L 关联该案例的原因（必填）</strong></td></tr>
+<tr><td>客户原案例</td><td>G</td><td>M</td></tr>
+<tr><td>客户反馈</td><td>H</td><td>N</td></tr>
+<tr><td>要找的内容</td><td>法院<strong>正面确立</strong>规则的段落</td><td>判决书里<strong>被写出来的反派</strong>（违背规则的主张／行为／裁判）</td></tr>
+<tr><td>三种载体</td><td>—</td><td>甲 当事人主张被驳／乙 行为被否定／丙 一审认定被纠正</td></tr>
+<tr><td>判定</td><td>✅ 覆盖 / △ 部分 / ❌ 无样本</td><td>✅ 负向成立 / △ 弱负向 / ❌ 不成立</td></tr>
+</tbody></table>
+<p><strong>一句话</strong>：正向找&quot;立&quot;，负向找&quot;破&quot;。正向是法院正面讲规则，负向是法院驳掉一个错误主张、否定一个违法行为、纠正一个错误认定。</p>
+<p><strong>一个易错点</strong>：正向和负向<strong>不是硬币两面</strong>。正向不必对应负向，负向也不必对应正向，各自独立地说明同一条种子规则。</p>
+<h3>适用场景</h3>
+<ol>
+<li>客户给一张规则表，每行一条正向特征，要求找能<strong>支撑</strong>该规则的裁判文书</li>
+<li>客户给负向特征，要求找<strong>判决书里记载了违背该规则的主体、主张或行为</strong>（并被法院否定的）的裁判文书，做批驳素材、评测负样本</li>
+<li>已有案例被客户打回，要求重新找或复核</li>
+<li>交付前对 F／K 列所有案号做一次集中复核</li>
+</ol>
+<h3>输入</h3>
+<ul>
+<li>飞书表格 URL + sheet id（列位见 <code>references/01-表格列位契约.md</code>）</li>
+<li>待处理行号（客户标黄的行，或指定范围）</li>
+</ul>
+<h3>输出</h3>
+<ul>
+<li>正向：E 改写句、F 案号（或&quot;0＋理由&quot;）</li>
+<li>负向：J 改写句、K 案号（或&quot;0＋理由&quot;）、<strong>L 必须写清&quot;这个案例错在哪&quot;</strong></li>
+<li>对话中逐行的七段式记录（<code>references/06-输出模板.md</code>）</li>
+</ul>
+<h3>正向流程（8 步）</h3>
+<p><strong>第 1 步 读表</strong>：<code>C{row}:I{row}</code>，不能只看 D/E，H 列批注决定原案例能不能动。</p>
+<p><strong>第 2 步 初跑</strong>：用 E 列原句作 query，限案件类别和文书类型。</p>
+<p><strong>第 3 步 看相关度</strong>：&gt;1.0 直接核；0.9–1.0 看内容；<strong>&lt;0.9 立即改写，不翻页</strong>。</p>
+<p><strong>第 4 步 改写</strong>：按 <code>03-改写公式.md</code> 的 7 条。</p>
+<p><strong>第 5 步 核原文</strong>：元典/得理只给摘要，<strong>必须</strong>按案号拉全文，摘&quot;本院认为&quot;原文。每行至少核两个。</p>
+<p><strong>第 6 步 判定</strong>：✅ 覆盖 D 列主要要件／△ 部分覆盖并写明缺口／❌ 无样本并按 <code>04</code> 归类。</p>
+<p><strong>第 7 步 回写</strong>：只写 E、F 两列。</p>
+<p><strong>第 8 步 验收</strong>：按 <code>07-验收清单.md</code> 逐项过。</p>
+<h3>负向流程（7 步）</h3>
+<p><strong>第 1 步 读表</strong>：<code>C{row}:N{row}</code>，<strong>必须同时读 M、N</strong>——客户原负向案例与反馈决定 K 能不能动。</p>
+<p><strong>第 1.5 步 定反派</strong>：先看<strong>案情里谁做了什么</strong>（不看当事人怎么辩解），判断落在 I 列哪个要件、属哪种载体（甲抗辩／乙行为／丙裁判）。当事人通常会换一套正当化理由，反派的落点永远是行为。</p>
+<p><strong>第 2 步 初跑</strong>：用 I 列原句作 query。</p>
+<p><strong>第 3 步 看相关度</strong>：同正向阈值。</p>
+<p><strong>第 4 步 换脸改写</strong>：按 <code>08-负向特征案例.md</code> 的 5 条公式——先定&quot;谁是反派&quot;（甲主张／乙行为／丙一审认定），再把 I 列的规范语换成判决书会写的事实语。</p>
+<p><strong>第 5 步 核原文</strong>：要看<strong>反派在判决书里的位置</strong>——是在&quot;XX诉称&quot;里（甲型），在查明事实里（乙型），还是在&quot;原审认为&quot;里（丙型）。三种位置的引用方式不同。</p>
+<p><strong>第 6 步 判定</strong>：✅ 负向成立（法院明确否定其合法性／二审纠正）／△ 弱负向（仅以证据不足驳回）／❌ 不成立（判决无该内容，或法院支持了它且未被纠正）。<strong>J 与 K 对应不上的，单独指出差异，不硬填。</strong></p>
+<p><strong>第 7 步 回写</strong>：写 J、K，并在 <strong>L 写清关联原因</strong>。</p>
+<h3>四条红线</h3>
+<ol>
+<li><strong>覆盖 F／K 前必须读 H／N 批注</strong>，判断批注指向哪一列。指不准就停下来问，不要覆盖。曾因误判覆盖了三个客户自填的正确案号。</li>
+<li><strong>不用当年案号</strong>。客户复核走法信，当年案号尚未收录。年份以案号为准，不看判决日期。</li>
+<li><strong>区分补偿与赔偿</strong>。这两个字用错，法条和结论全错。详见 <code>05-易混概念对照.md</code>。</li>
+<li><strong>正向案例不得填进 K，负向案例不得填进 F。</strong> 同一份判决两边都用时，必须分列正向段落与负向段落，并在 L 注明&quot;与 F 同一案号&quot;（客户在 266 行批注过&quot;正负向用同一个，建议替换&quot;，优先另找）。</li>
+</ol>
+<h3>数据源分工</h3>
+<table><thead><tr><th>源</th><th>用途</th><th>局限</th></tr></thead><tbody>
+<tr><td>元典 semantic_search_cases</td><td>找候选、看相关度</td><td><strong>服务不稳定，可能连续返回空</strong>；摘要不等于原文</td></tr>
+<tr><td>北大法宝 search_cases / search_cases_by_keyword</td><td>类案检索、按案号拉全文</td><td><strong>按积分计费，额度耗尽即不可用</strong>；部分公报/典型案例无案号</td></tr>
+<tr><td>得理 deli_conversational_case_search</td><td>类案检索（异步，返回 taskId 后轮询）</td><td>慢，一轮数分钟；返回结构化&quot;本院认为&quot;，质量较高</td></tr>
+<tr><td>飞书 lark-cli</td><td>读写表格</td><td>—</td></tr>
+</tbody></table>
+<p><strong>主备关系</strong>：法宝优先（快、能拉全文）；法宝不可用时用得理；元典只作补充。</p>
+<h3>参考文件</h3>
+<ul>
+<li><code>references/01-表格列位契约.md</code> — A–P 列位定义、可写范围、F/K 回写规则</li>
+<li><code>references/02-检索判据.md</code> — 相关度阈值、翻页禁令</li>
+<li><code>references/03-改写公式.md</code> — 正向 7 条改写公式</li>
+<li><code>references/04-失败分型与对策.md</code> — 4 类无样本及原因</li>
+<li><code>references/05-易混概念对照.md</code> — <strong>补偿/赔偿、撤销/确认违法等</strong>（重点）</li>
+<li><code>references/06-输出模板.md</code> — 正向、负向两套七段式</li>
+<li><code>references/07-验收清单.md</code> — 交付前自检</li>
+<li><code>references/08-负向特征案例.md</code> — <strong>负向专用：反派的三副面孔（主张／行为／一审认定）、5 条检索公式、三分判定、L 列三段式</strong></li>
+<li><code>scripts/check_f_column.py</code> — 案号体检（<code>--col K</code> 可查负向列）</li>
+</ul>
+<hr>
+<h1>第二部分　表格列位契约（A–N 列）</h1>
+<h2>表格列位契约</h2>
+<h3>表结构</h3>
+<table><thead><tr><th>列</th><th>名称</th><th>内容</th><th>权限</th></tr></thead><tbody>
+<tr><td>A</td><td>价值维度</td><td>上位价值主题</td><td>只读</td></tr>
+<tr><td>B</td><td>法律领域</td><td>民事／行政／刑事／执行</td><td>只读</td></tr>
+<tr><td>C</td><td>种子规则</td><td>客户给的原始规则</td><td>只读</td></tr>
+<tr><td>D</td><td>正向特征</td><td>要证明的裁判命题</td><td>只读</td></tr>
+<tr><td>E</td><td>改写正向特征</td><td>正向检索用的规范化表述</td><td><strong>可写</strong></td></tr>
+<tr><td>F</td><td>检索案例</td><td>一条案号</td><td><strong>可写</strong></td></tr>
+<tr><td>G</td><td>关联案例</td><td>客户认定的原正向案例</td><td>只读</td></tr>
+<tr><td>H</td><td>客户对正向关联案例反馈</td><td>客户批注（含否定意见）</td><td>只读</td></tr>
+<tr><td>I</td><td>负向特征</td><td>要排除的错误立场</td><td>只读</td></tr>
+<tr><td>J</td><td>改写负向特征</td><td>反向检索用的规范化表述</td><td><strong>可写</strong></td></tr>
+<tr><td>K</td><td>检索案例</td><td>一条案号（负向）</td><td><strong>可写</strong></td></tr>
+<tr><td>L</td><td>关联该案例的原因</td><td>这个案例错在哪、对应 I 列哪个要件</td><td><strong>可写</strong></td></tr>
+<tr><td>M</td><td>负向关联案例</td><td>客户认定的原负向案例</td><td>只读</td></tr>
+<tr><td>N</td><td>客户对负向特征案例反馈</td><td>客户批注（含否定意见）</td><td>只读</td></tr>
+<tr><td>O</td><td>场景</td><td>适用场景描述</td><td>只读</td></tr>
+<tr><td>P</td><td>客户反馈</td><td>客户批注</td><td>只读</td></tr>
+</tbody></table>
+<p><strong>两条流水线，别串列</strong>：正向写 E/F，负向写 J/K/L。<strong>交叉填写是最严重的错误</strong>——客户批注&quot;正负向案例使用的同一个&quot;指的就是 F 与 K 撞号。</p>
+<h3>F 列回写规则</h3>
+<h4>填什么</h4>
+<p><strong>原句能检索到匹配案例 → 填原句对应的案例。</strong></p>
+<p><strong>只有改写句才能检索到 → 填改写句对应的案例</strong>，同时 E 列写入改写句。</p>
+<p>判断标准是&quot;这个案例能不能支撑 D 列&quot;，不是&quot;句子漂不漂亮&quot;。改写只是检索手段，不是目的。</p>
+<h4>填几条</h4>
+<p><strong>一条。</strong> F 列只填一个案号。</p>
+<p>例外：D 列本身是&quot;甲<strong>和</strong>乙&quot;的并列结构（如&quot;行政责任和赔偿责任&quot;、&quot;撤销并赔偿&quot;、&quot;名誉权和隐私权&quot;），一条案例覆盖不了两个要件时，可在同一个单元格内用分号并列两条：</p>
+<pre><code>行政责任——(2025)浙04行终106号；赔偿责任——(2024)冀01民终8154号</code></pre>
+<p>这叫&quot;双句双案&quot;，必须在对话记录里说明为什么拆。</p>
+<h4>不填怎么办</h4>
+<p><strong>留&quot;0&quot;，并在对话记录里说明原因。</strong> 原因必须落到具体类别（见 <code>04-失败分型与对策.md</code>），不能只写&quot;找不到&quot;。</p>
+<p>合格：</p>
+<blockquote>该行为的救济途径是向检察机关申诉控告，不属于行政诉讼受案范围，裁判文书库无对应样本。</blockquote>
+<p>不合格：</p>
+<blockquote>没有找到相关案例。</blockquote>
+<h3>负向列（J／K／L）回写规则</h3>
+<h4>J 填什么</h4>
+<p>I 列原句能检索到 → 用原句；只有改写句才能检索到 → 写改写句。</p>
+<p>注意：负向的改写不是&quot;换个说法&quot;，也不是去找&quot;法院判错的判决&quot;，而是<strong>先定反派是谁（当事人／行政机关等单位／一审法院），再把 I 列的规范语换成判决书会写的事实语，并挂上否定语或纠正语</strong>。见 <code>08-负向特征案例.md</code>。</p>
+<h4>K 填几条</h4>
+<p><strong>一条。</strong> 负向特征通常只描述一种错误立场，一条案例足够。</p>
+<p>例外：I 列本身是两个并列的错误（如&quot;既不告知陈述申辩权，也不举行听证&quot;），一条案例覆盖不了时，才用分号并列两条。</p>
+<h4>L 必须写</h4>
+<p><strong>K 有值，L 不能空。</strong> L 写三段：</p>
+<ol>
+<li><strong>反派是谁、做了什么</strong>——谁提的／谁干的，对应 I 列哪个要件</li>
+<li><strong>法院怎么否定的</strong>——引&quot;本院认为&quot;里的否定句（不是概括），并说明反派在判决书里的位置（&quot;XX辩称&quot;／查明事实／&quot;原审认为&quot;）</li>
+<li><strong>批驳价值</strong>——这段为什么能用来宣传规则</li>
+</ol>
+<p>另外必须补一句 <strong>J 与 K 的对应情况</strong>：完全对应／部分对应（差在哪个要件）／对应不上（原因）。<strong>对应不上的不能硬填。</strong></p>
+<p>合格（乙型行为）：</p>
+<blockquote>某县政府发布《停采停产通告》，要求全县持证矿山企业不得买卖、转让、出租、抵押、变更法人及企业名称，即 I 列&quot;允许行政机关超越职权干预企业合法投资经营&quot;的反派。法院认定该通告&quot;明显限制、剥夺、侵害了相关企业的经营自主权，是违法的行为&quot;，判决确认违法。批驳价值：行政机关以行业管理为名限制企业产权，被法院直接认定越权。J 与 K 完全对应。</blockquote>
+<p>合格（丙型裁判）：</p>
+<blockquote>用人单位规定未完成业绩的主管须爬行 28 层、罚跑十公里，一审未否定该制度，即 I 列&quot;以企业文化为由支持用人单位对员工实施有损人格尊严的强制安排&quot;的反派。二审认定该措施&quot;侵犯劳动者的人身权利&quot;，改判支持劳动者被迫解除的经济补偿。批驳价值：连一审都曾认可此类&quot;企业文化&quot;，错误有代表性。</blockquote>
+<p>不合格：</p>
+<blockquote>该案例符合负向特征。<br>法院不支持这种做法。</blockquote>
+<h4>K 判&quot;0&quot;怎么写</h4>
+<p><code>0（无对应裁判：&lt;一句话原因&gt;）</code>。负向的&quot;无样本&quot;要写清是哪一类：</p>
+<ul>
+<li>判决中<strong>没有出现</strong>该反派（主张、行为、裁判都没有）</li>
+<li>该主张出现过，但法院<strong>支持</strong>了它且未被纠正——这属&quot;负向特征成立却无纠正&quot;，不能作批驳素材，须单列说明</li>
+<li>该做法只出现在<strong>行政处罚决定书／内部文件</strong>，不进裁判文书库</li>
+<li>检索到的判决只以&quot;证据不足&quot;驳回，<strong>未正面否定该主张的合法性</strong>——属 △ 弱负向，不是&quot;无&quot;</li>
+</ul>
+<h3>覆盖前必做的三步</h3>
+<p>F 列已有值时（不是&quot;0&quot;、不是空），按顺序做：</p>
+<p><strong>第一步 读 H 列批注。</strong></p>
+<p>批注是用来看&quot;原案例为什么被否&quot;的。</p>
+<p><strong>第二步 判断批注指向哪一列。</strong></p>
+<p>这是最容易错的地方。批注写着案例名或特征描述时，要对照 G 列和 F 列分别是什么：</p>
+<ul>
+<li>批注说&quot;本案系××问题，与规则无关&quot; → 通常指 <strong>G 列</strong>（客户原案例）</li>
+<li>批注说&quot;属于负向案例&quot; → 可能指 <strong>F 列</strong>（之前填的正向案例）</li>
+<li>批注说&quot;正负向案例使用的同一个&quot; → 指 <strong>G 列和 F 列重复</strong></li>
+<li>批注说&quot;查找不到&quot; → 指 <strong>该案号在法信搜不到</strong>（不代表案例有问题，见下）</li>
+</ul>
+<p>指不准就<strong>停下来问</strong>，不要覆盖。</p>
+<p><strong>第三步 记录原值。</strong></p>
+<p>覆盖前把原案号记下来，写在回复里。事后客户说&quot;我原来填的案号呢&quot;，要能立刻答出来。</p>
+<h3>一个反复踩的坑</h3>
+<p><strong>&quot;查找不到&quot;≠&quot;案例不存在&quot;。</strong></p>
+<p>客户习惯用法信复核，但法信和法宝收录范围不同。同一个案号，法宝有全文、法信搜不到，是常见情况。遇到批注&quot;查找不到&quot;时：</p>
+<ol>
+<li>先用 pkulaw 核一次</li>
+<li>法宝能查到、内容也符合 → <strong>不换</strong>，在回复里说明&quot;法宝收录、法信未收录&quot;</li>
+<li>法宝也查不到 → 才换</li>
+</ol>
+<p>曾因看到&quot;查找不到&quot;就准备换案例，实际法宝能找到完整判决。</p>
+<h3>写入命令</h3>
+<pre><code>lark-cli sheets +csv-put \
+  --url &quot;&lt;URL&gt;&quot; --sheet-id &lt;id&gt; \
+  --start-cell &quot;F{row}&quot; --csv &quot;案号&quot; --as user</code></pre>
+<p>写完后回读一次确认：</p>
+<pre><code>lark-cli sheets +csv-get --url &quot;&lt;URL&gt;&quot; --sheet-id &lt;id&gt; --range &quot;F{row}:F{row}&quot; --as user</code></pre>
+<h3>案号格式</h3>
+<p><strong>一律半角括号</strong>：<code>(2021)浙0192民初5426号</code></p>
+<p>中文正文里的括号保留全角，只有案号改半角。批量改的时候用正则限定：</p>
+<pre><code>（(\d{4})） → (\1)</code></pre>
+<h3>年份红线</h3>
+<p><strong>不用当年案号。</strong> 判断依据是案号里的年份，不是判决日期。案号是 2025、判决日期 2026 的，可以用；案号是 2026 的，不用。</p>
+<hr>
+<h1>第三部分　检索判据</h1>
+<h2>检索判据</h2>
+<h3>相关度阈值</h3>
+<p>元典返回 <code>score</code>，按值决定下一步，<strong>不要翻页试探</strong>。</p>
+<table><thead><tr><th>相关度</th><th>含义</th><th>动作</th></tr></thead><tbody>
+<tr><td><strong>&gt; 1.05</strong></td><td>精准命中</td><td>直接拉原文核</td></tr>
+<tr><td><strong>1.0 – 1.05</strong></td><td>高度相关</td><td>看内容，多半能用</td></tr>
+<tr><td><strong>0.9 – 1.0</strong></td><td>部分相关</td><td>逐条看，可能能用</td></tr>
+<tr><td><strong>0.85 – 0.9</strong></td><td>擦边</td><td><strong>立刻改写</strong>，不翻页</td></tr>
+<tr><td><strong>&lt; 0.85</strong></td><td>跑偏</td><td>句子结构有问题，重写</td></tr>
+</tbody></table>
+<p>经验值：60 多次检索验证，命中案例的相关度几乎都在 1.0 以上；低于 0.9 的翻到第三页也翻不出对的。</p>
+<h3>翻页禁令</h3>
+<p><strong>第一页最高分低于 0.9，就停，去改写。</strong></p>
+<p>理由：元典的排序是按语义相似度，相关度低说明库里没有高相似样本，翻页只是看同一批低分结果的不同排序。</p>
+<h3>初跑必做、改写必跑</h3>
+<ul>
+<li>每行<strong>先跑一次 E 列原句</strong>，不管感觉行不行</li>
+<li>初跑没拿到合适案例，<strong>必须改写后重跑</strong>，不能直接判 ❌</li>
+<li>改写后还是空，才判 ❌，并在记录里写清&quot;原句、改写句各跑了什么、返回什么&quot;</li>
+</ul>
+<h3>过滤参数的取舍</h3>
+<table><thead><tr><th>参数</th><th>什么时候用</th><th>注意</th></tr></thead><tbody>
+<tr><td><code>case_category</code></td><td>明确知道是民事/行政/刑事</td><td>跨程序的行要拆句，不能靠过滤</td></tr>
+<tr><td><code>document_type</code></td><td>想找裁定书（驳回起诉、保全、执行）或判决书（实体裁判）</td><td><strong>过滤错会漏掉对的东西</strong>。驳回起诉是裁定书，用判决书过滤会把正确答案筛掉</td></tr>
+</tbody></table>
+<p>踩过的坑：行 32 用 <code>document_type=判决书</code> 跑涉外仲裁，返回全是国内仲裁；去掉过滤后，裁定书里才有对口的&quot;驳回起诉&quot;裁定。</p>
+<h3>三个数据源的定位</h3>
+<p><strong>元典（semantic_search_cases）</strong></p>
+<ul>
+<li>强项：语义匹配、带相关度、能筛案件类别</li>
+<li>弱项：只给摘要，且摘要有时是&quot;裁判要旨&quot;而非&quot;本院认为&quot;，措辞可能与原文不同</li>
+<li>用法：找候选、排序、初筛</li>
+</ul>
+<p><strong>北大法宝（search_cases_by_keyword）</strong></p>
+<ul>
+<li>强项：按案号精准定位、返回完整&quot;本院认为&quot;</li>
+<li>弱项：公报案例、典型案例、指导案例常无案号，按案号搜不到</li>
+<li>用法：核原文、摘引文</li>
+</ul>
+<p><strong>飞书表格</strong></p>
+<ul>
+<li>读写字段，不参与检索</li>
+</ul>
+<h3>两个库的收录差异</h3>
+<p>同一个案号，可能一个库有一个库没有。遇到&quot;客户说法信查不到&quot;：</p>
+<ol>
+<li>先用 pkulaw 核</li>
+<li>法宝有 → 说明该案在法宝收录、法信未收录，<strong>不换案例</strong></li>
+<li>法宝也没有 → 才换</li>
+</ol>
+<p>不要看到&quot;查不到&quot;就换案例。这个判断做过一次错，白丢了三个客户自填的正确案号。</p>
+<hr>
+<h1>第四部分　正向改写公式（7 条）</h1>
+<h2>改写公式</h2>
+<p>七条，按有效性排序。每条都来自实际检索验证。</p>
+<blockquote><strong>这七条只用于正向流水线（D → E）。</strong><br>负向特征（I → J）要用<strong>反向</strong>改写，方向完全相反，见 <code>08-负向特征案例.md</code> 的 4 条公式。把这七条套到负向列上，检索结果会全部偏向正向，找不到反例。</blockquote>
+<h3>公式 1　正面问改成反面问</h3>
+<p><strong>最有效的一条，专治&quot;判决书不自述&quot;。</strong></p>
+<p>判决书只回应被主张的事项，不会主动评价自己的程序。所以问&quot;法院是否保障了陈述权&quot;检索不到，问&quot;当事人主张未保障陈述权、法院如何回应&quot;就能找到。</p>
+<table><thead><tr><th>原句</th><th>改后</th></tr></thead><tbody>
+<tr><td>法院审理是否充分保障了辩护权</td><td>辩护人申请排除非法证据，法院启动调查程序并采纳辩护意见</td></tr>
+<tr><td>该程序是否符合优先调解要求</td><td>当事人以未组织调解为由主张程序违法，法院认定程序合法</td></tr>
+<tr><td>法院是否保障了双方陈述权</td><td>当事人以未保障陈述权为由上诉，法院认定已充分举证质证</td></tr>
+</tbody></table>
+<p>实战：行 69、行 242 都是靠这条救回来的。</p>
+<h3>公式 2　价值表述换成规范要件</h3>
+<p>D 列常写价值（&quot;兼顾家庭情感维护&quot;、&quot;促进亲属关系和谐&quot;），这些词判决书里没有。</p>
+<table><thead><tr><th>原句</th><th>改后</th></tr></thead><tbody>
+<tr><td>兼顾法定继承规则与家庭情感维护</td><td>按法定继承分割遗产，并考量扶养义务履行情况</td></tr>
+<tr><td>保护当事人真实意思自治</td><td>一方以胁迫手段使对方违背真实意思，法院判决撤销</td></tr>
+<tr><td>保障公共文明秩序</td><td>在公共场所实施扰乱秩序行为，公安机关予以行政处罚</td></tr>
+</tbody></table>
+<h3>公式 3　删掉个案识别信息</h3>
+<p>E 列常带具体细节（金额、行业、企业名），这些会干扰检索。</p>
+<table><thead><tr><th>原句</th><th>改后</th></tr></thead><tbody>
+<tr><td>持证矿山企业被要求停采停产、不得变更企业名称</td><td>发布通告要求企业停止生产经营、不得处分资产</td></tr>
+<tr><td>我因佩戴宗教头巾被调离前台岗位并降薪</td><td>用人单位因劳动者宗教信仰对其实施差别待遇</td></tr>
+<tr><td>地铁站勇救晕倒乘客时被列车刮伤致残</td><td>为救助他人使自己受到损害，受益人未予补偿</td></tr>
+</tbody></table>
+<h3>公式 4　口语换成法条用语</h3>
+<table><thead><tr><th>口语</th><th>法条用语</th></tr></thead><tbody>
+<tr><td>号召人肉</td><td>公开他人个人信息</td></tr>
+<tr><td>组织网络暴力</td><td>发布侮辱性言论并组织、煽动他人攻击</td></tr>
+<tr><td>公司耍赖不认账</td><td>未适当履行适当性义务</td></tr>
+<tr><td>使我签了不利协议</td><td>以胁迫手段使对方在违背真实意思的情况下订立</td></tr>
+<tr><td>骗子中介</td><td>提供服务时隐瞒真实情况，构成欺诈</td></tr>
+<tr><td>老板骂人</td><td>管理者使用侮辱性言辞侵害人格尊严</td></tr>
+</tbody></table>
+<h3>公式 5　跨程序拆句</h3>
+<p>D 列是&quot;甲<strong>和</strong>乙&quot;、&quot;撤销<strong>并</strong>赔偿&quot;这类并列结构，一句话命中不了，必须拆。</p>
+<table><thead><tr><th>原 D 列</th><th>拆成</th></tr></thead><tbody>
+<tr><td>行政责任和赔偿责任</td><td>① 行政机关作出处罚，法院维持&lt;br&gt;② 造成他人损害，法院判令赔偿</td></tr>
+<tr><td>追究遗弃责任、强制执行赡养义务</td><td>① 拒绝扶养情节恶劣构成遗弃罪&lt;br&gt;② 判令给付赡养费</td></tr>
+<tr><td>撤销许可并赔偿</td><td>① 撤销决定缺乏依据，法院撤销&lt;br&gt;② 撤销致损，法院判令赔偿</td></tr>
+<tr><td>追究虐待罪并撤销监护权</td><td>① 虐待未成年子女构成虐待罪&lt;br&gt;② 严重侵害未成年人，撤销监护人资格</td></tr>
+</tbody></table>
+<p>拆开后两条案例并列，F 列用分号连接。</p>
+<h3>公式 6　补裁判动词</h3>
+<p>判决书的固定句式是&quot;本院认为……构成……应承担……&quot;。query 里带&quot;法院认定&quot;&quot;判令&quot;&quot;构成&quot;，匹配度明显提高。</p>
+<table><thead><tr><th>原句</th><th>改后</th></tr></thead><tbody>
+<tr><td>这个 Z uls 算不算欺诈</td><td>经营者隐瞒商品真实情况，法院认定构成欺诈</td></tr>
+<tr><td>要不要赔我钱</td><td>法院判令承担赔偿责任</td></tr>
+<tr><td>这样算不算违法</td><td>法院认定该行为违法</td></tr>
+</tbody></table>
+<h3>公式 7　主体退到法定表述</h3>
+<table><thead><tr><th>具体主体</th><th>法定表述</th></tr></thead><tbody>
+<tr><td>志愿者</td><td>活动组织者、参与者</td></tr>
+<tr><td>慈善组织／基金会</td><td>非营利法人、受赠人</td></tr>
+<tr><td>寺庙／教堂</td><td>宗教活动场所</td></tr>
+<tr><td>跨国公司</td><td>具有市场支配地位的经营者（直接删掉&quot;跨国&quot;）</td></tr>
+<tr><td>我弟弟</td><td>被羁押人、犯罪嫌疑人</td></tr>
+</tbody></table>
+<p>当某个主体在库里完全没有样本时，<strong>删掉主体只留行为</strong>，往往就能命中。</p>
+<h3>改写的边界</h3>
+<p>改写是为了检索，<strong>不是改规则</strong>。</p>
+<ul>
+<li>可以改：表述方式、详略、用词</li>
+<li>不能改：D 列的法律命题、要件构成、法律后果</li>
+</ul>
+<p>如果改写后命中的案例，实质要件已经和 D 列不同（比如 D 列要&quot;虐待&quot;、案例是&quot;遗弃&quot;），那是 <strong>△ 不是 ✅</strong>，必须在记录里注明差异。</p>
+<hr>
+<h1>第五部分　失败分型与对策</h1>
+<h2>失败分型与对策</h2>
+<p>21 个 ❌ 行归纳出的四类。判 ❌ 时必须归入其中一类，不能只写&quot;找不到&quot;。</p>
+<h3>类型一　不可诉</h3>
+<p><strong>症状</strong>：争议根本不进法院，或进了法院也被裁定驳回起诉。</p>
+<p><strong>典型领域</strong>：</p>
+<ul>
+<li>数据出境、网络安全审查（网信部门处置，不产生诉讼）</li>
+<li>新闻记者旁听被拒（司法行为，不受行政诉讼审查）</li>
+<li>人大代表询问（人大监督权，属内部程序）</li>
+<li>被羁押人会见权、通知家属权（救济途径是向检察机关申诉控告）</li>
+<li>限制出境（公安依刑事授权，不可诉）</li>
+<li>户籍迁移（法院只审&quot;是否符合落户条件&quot;，不审&quot;该不该批&quot;）</li>
+<li>公平受教育权（统筹安排属行政裁量，法院一律支持教育局）</li>
+</ul>
+<p><strong>怎么写</strong>：</p>
+<blockquote>该争议的救济途径为××（如向检察机关申诉控告、行政复议、人大内部程序），不属人民法院受案范围，裁判文书库无对应样本。</blockquote>
+<p><strong>能不能救</strong>：偶尔能。试试从&quot;行政复议&quot;或&quot;检察监督&quot;角度检索，有时能找到检察机关的典型案例（但多无案号）。</p>
+<h3>类型二　判决书不自述</h3>
+<p><strong>症状</strong>：D 列描述的是程序运行状态，法院不会在判决里评价自己。</p>
+<p><strong>典型</strong>：</p>
+<ul>
+<li>庭审记录显示当事人充分行使陈述权</li>
+<li>裁判文书依法公开、内容完整</li>
+<li>法院充分调解、兼顾家庭情感</li>
+<li>惩戒措施符合法定程序和比例</li>
+<li>审理充分保障辩护权</li>
+</ul>
+<p><strong>对策</strong>：用改写公式 1（正面问改反面问）。从&quot;当事人主张 ×× 违法，法院如何回应&quot;入手。</p>
+<p><strong>能不能救</strong>：约一半能。行 69、242 救回来了；行 33、82、80 救不回来，因为当事人根本不会为这类事上诉。</p>
+<h3>类型三　无对应语汇</h3>
+<p><strong>症状</strong>：D 列的用词判决书里根本没有。</p>
+<table><thead><tr><th>D 列用词</th><th>判决书的说法</th><th>能否对上</th></tr></thead><tbody>
+<tr><td>人肉搜索</td><td>公开个人信息</td><td>部分（缺&quot;召唤他人&quot;动作）</td></tr>
+<tr><td>组织网络暴力</td><td>发布侮辱言论并组织煽动他人</td><td>能（找对案例就行）</td></tr>
+<tr><td>宗教便利</td><td>无（按普通事假处理）</td><td>不能</td></tr>
+<tr><td>宗教歧视</td><td>无（按着装规范、岗位调整处理）</td><td>不能</td></tr>
+<tr><td>遗弃责任（民事）</td><td>只判赡养费，遗弃罪在刑事</td><td>要拆句</td></tr>
+<tr><td>生态保护红线</td><td>只写&quot;未取得采矿许可证&quot;</td><td>不能</td></tr>
+<tr><td>跨国公司</td><td>不区分内外资</td><td>不能</td></tr>
+</tbody></table>
+<p><strong>对策</strong>：先按公式 4 换词，换不掉就<strong>删掉该要件</strong>只留能对上的部分，然后判 △ 而不是 ❌。</p>
+<p><strong>能不能救</strong>：换词能救一半；删要件后只能判 △。</p>
+<h3>类型四　涉密不公开</h3>
+<p><strong>症状</strong>：案件本身不公开审理，判决书不上网。</p>
+<p><strong>典型</strong>：</p>
+<ul>
+<li>危害国家安全罪（为境外刺探、非法提供国家秘密）</li>
+<li>故意泄露国家秘密罪</li>
+<li>煽动民族仇恨、民族歧视罪</li>
+<li>涉少数民族诉讼语言权利（多不公开）</li>
+</ul>
+<p><strong>特征</strong>：检索能命中，但<strong>全是公报案例、典型案例、指导案例，无案号</strong>。</p>
+<p><strong>怎么写</strong>：</p>
+<blockquote>该类案件因涉密不公开审理，公开的仅为公报/典型案例体例，不标注案号。可用的表述见 ×× 案（××法院发布典型案例之×）。</blockquote>
+<p><strong>能不能救</strong>：救不了。要么客户接受典型案例体例，要么该行据实标注。</p>
+<h3>附：法条存在但检索不到的情形</h3>
+<p>还有一种不是&quot;没有&quot;，而是&quot;检索路径不对&quot;。</p>
+<p><strong>典型</strong>：撤销行政许可并赔偿。</p>
+<p>一开始判&quot;撤销与赔偿互斥&quot;，是错的。实际情况：</p>
+<ul>
+<li>《行政许可法》第 69 条第 1 款：撤销</li>
+<li>第 69 条第 4 款：撤销致损应当赔偿</li>
+<li>但诉讼上是<strong>两个案子</strong>：撤销之诉 + 另案赔偿之诉</li>
+</ul>
+<p>所以检索&quot;撤销+赔偿&quot;一并判的判决会扑空。正确做法是<strong>拆成两句分别检索</strong>，各找一条。</p>
+<p><strong>教训</strong>：判&quot;没有&quot;之前，先确认是不是检索路径的问题。法条写了的东西，大概率有案例，只是判决形态不同。</p>
+<h3>判定的分寸</h3>
+<table><thead><tr><th>情形</th><th>判定</th></tr></thead><tbody>
+<tr><td>D 列全部要件都有案例支撑</td><td>✅</td></tr>
+<tr><td>要件齐但换了形态（如&quot;虐待&quot;换成&quot;遗弃&quot;）</td><td>△，注明差异</td></tr>
+<tr><td>只覆盖一半要件</td><td>△，注明缺哪个</td></tr>
+<tr><td>检索命中但全无案号</td><td>❌（除非客户接受典型案例体例）</td></tr>
+<tr><td>三轮检索全空</td><td>❌，归类并说明</td></tr>
+</tbody></table>
+<hr>
+<h1>第六部分　易混法律概念对照（10 组）</h1>
+<h2>易混概念对照</h2>
+<p><strong>这一份最重要。</strong> 概念用错，法条引错，结论全错。做规则库会反复遇到。</p>
+<h3>一、补偿 vs 赔偿</h3>
+<p>这是踩过最大的坑。</p>
+<table><thead><tr><th></th><th>补偿</th><th>赔偿</th></tr></thead><tbody>
+<tr><td>前提</td><td>行为<strong>合法</strong>，但造成损失</td><td>行为<strong>违法</strong>，造成损失</td></tr>
+<tr><td>依据</td><td>《行政许可法》第 8 条</td><td>《行政许可法》第 69 条第 4 款、《国家赔偿法》</td></tr>
+<tr><td>常见情形</td><td>因公共利益撤回许可、征收</td><td>违法撤销许可、违法拆除、违法扣押</td></tr>
+<tr><td>判项用词</td><td>&quot;给予补偿&quot;</td><td>&quot;承担赔偿责任&quot;</td></tr>
+</tbody></table>
+<p><strong>《行政许可法》两条并列，不能混用：</strong></p>
+<ul>
+<li><strong>第 8 条</strong>：许可<strong>合法</strong>，但所依据的法律法规修改废止、或客观情况重大变化，为公共利益<strong>可以撤回</strong>，造成损失<strong>给予补偿</strong></li>
+<li><strong>第 69 条</strong>：许可<strong>本身违法</strong>（滥用职权、超越职权、违反程序、不符合条件、欺骗贿赂等），<strong>可以撤销</strong>；第 4 款规定撤销致损<strong>应当赔偿</strong></li>
+</ul>
+<p><strong>检索时的用法</strong>：</p>
+<ul>
+<li>问&quot;违法撤销许可怎么办&quot; → 用&quot;撤销&quot;&quot;赔偿&quot;</li>
+<li>问&quot;政策变化导致许可被收回怎么办&quot; → 用&quot;撤回&quot;&quot;补偿&quot;</li>
+</ul>
+<p><strong>实例对照</strong>：</p>
+<ul>
+<li>(2018)湘31行初136号：县政府撤销土地证无依据 → 判决<strong>撤销</strong>（第 69 条）</li>
+<li>(2019)鲁04行初1号：许可被撤销致可得利益损失 → 判令<strong>赔偿</strong>（第 69 条第 4 款 + 国家赔偿法）</li>
+<li>(2024)黑03行终68号：采矿许可因文物保护需要被<strong>吊销</strong> → 判令<strong>补偿</strong> 468,062.17 元（第 8 条）</li>
+</ul>
+<h3>二、撤销 vs 确认违法 vs 确认无效</h3>
+<table><thead><tr><th></th><th>适用</th><th>法条</th><th>后续</th></tr></thead><tbody>
+<tr><td><strong>撤销</strong></td><td>行为违法且<strong>可撤销</strong>（未执行完毕、有可撤销内容）</td><td>行政诉讼法第 70 条</td><td>行为溯及消灭</td></tr>
+<tr><td><strong>确认违法</strong></td><td>行为违法但<strong>不具有可撤销内容</strong>（已执行完毕、已灭失）</td><td>第 74 条</td><td>保留行为效力，为赔偿铺垫</td></tr>
+<tr><td><strong>确认无效</strong></td><td>行为<strong>重大且明显违法</strong></td><td>第 75 条</td><td>自始无效</td></tr>
+</tbody></table>
+<p><strong>关键</strong>：赔偿判决（第 76 条）配的入口是&quot;<strong>确认违法或者无效</strong>&quot;，文字上不含&quot;撤销&quot;。</p>
+<p>这就是为什么&quot;撤销 + 赔偿&quot;一并判的判决少：</p>
+<ul>
+<li>撤销时，损失往往还没定型</li>
+<li>已定型时，行为往往已执行完毕，只能判确认违法 + 赔偿</li>
+</ul>
+<p>所以检索时：</p>
+<ul>
+<li>找&quot;撤销&quot; → 搜&quot;判决撤销&quot;</li>
+<li>找&quot;赔偿&quot; → 搜&quot;确认违法&quot;&quot;判令赔偿&quot;</li>
+</ul>
+<p><strong>不要指望一句话同时命中。</strong></p>
+<h3>三、撤回 vs 撤销 vs 吊销 vs 注销</h3>
+<table><thead><tr><th>用语</th><th>含义</th><th>主体行为性质</th></tr></thead><tbody>
+<tr><td><strong>撤回</strong></td><td>许可合法，因情势变化收回</td><td>合法</td></tr>
+<tr><td><strong>撤销</strong></td><td>许可本身有瑕疵，溯及消灭</td><td>通常违法（也可能是纠错）</td></tr>
+<tr><td><strong>吊销</strong></td><td>作为<strong>行政处罚</strong>，因违法经营而剥夺</td><td>合法处罚</td></tr>
+<tr><td><strong>注销</strong></td><td>程序性登记，非处罚</td><td>中性</td></tr>
+</tbody></table>
+<p><strong>易错点</strong>：客户常把&quot;吊销采矿许可证&quot;写成&quot;撤销采矿许可证&quot;。</p>
+<ul>
+<li>吊销 = 行政处罚，走《行政处罚法》</li>
+<li>撤销 = 许可纠错，走《行政许可法》第 69 条</li>
+</ul>
+<p>引错法条，整段说理都站不住。</p>
+<h3>四、行政责任 / 民事责任 / 刑事责任 / 公益诉讼责任</h3>
+<p>同一个违法行为可能同时触发四种，<strong>但分属四个程序，不可能在一份判决里全判</strong>。</p>
+<table><thead><tr><th>责任类型</th><th>追究主体</th><th>载体</th></tr></thead><tbody>
+<tr><td>行政责任</td><td>行政机关（罚款、吊销、责令停产）</td><td>行政处罚决定书</td></tr>
+<tr><td>民事责任</td><td>受害人起诉</td><td>民事判决</td></tr>
+<tr><td>刑事责任</td><td>检察机关公诉</td><td>刑事判决</td></tr>
+<tr><td>生态环境修复责任</td><td>检察机关/环保组织提起公益诉讼</td><td>民事公益诉讼判决</td></tr>
+</tbody></table>
+<p><strong>关键</strong>：环境公益诉讼判的是<strong>民事责任</strong>（修复费用、赔礼道歉），<strong>不含行政罚款</strong>。行政罚款只能由生态环境部门另行作出。</p>
+<p>所以 D 列写&quot;追究行政责任和赔偿责任&quot;时，必须两条案例：一条行政处罚之诉，一条民事赔偿之诉。</p>
+<h3>五、组织 / 煽动 vs 单纯发布</h3>
+<p>名誉权、隐私权案件里，这个区分决定了能不能对上。</p>
+<table><thead><tr><th>行为形态</th><th>判决书的表述</th><th>对应规则</th></tr></thead><tbody>
+<tr><td>单纯发布侮辱言论</td><td>&quot;发布侮辱性言论&quot;&quot;贬损性言辞&quot;</td><td>名誉权侵权</td></tr>
+<tr><td>建立群聊、召集他人</td><td>&quot;<strong>组织、煽动其他网络用户</strong>&quot;&quot;具有组织性&quot;</td><td>组织网络暴力</td></tr>
+<tr><td>公开他人信息</td><td>&quot;公开个人信息&quot;&quot;未作遮蔽处理&quot;</td><td>隐私权侵权</td></tr>
+<tr><td>公开信息 + 号召骚扰</td><td>判决书<strong>没有</strong>&quot;号召&quot;&quot;召唤&quot;这个说法</td><td>覆盖不了</td></tr>
+</tbody></table>
+<p>做&quot;组织网络暴力&quot;这条规则时，必须找有&quot;组织、煽动&quot;字样的判决，普通发帖型不行。</p>
+<h3>六、登记设立 vs 协议约定（居住权）</h3>
+<table><thead><tr><th></th><th>登记居住权</th><th>协议居住权</th></tr></thead><tbody>
+<tr><td>依据</td><td>《民法典》第 368 条，<strong>登记设立</strong></td><td>离婚协议、赠与合同约定</td></tr>
+<tr><td>效力</td><td>物权，可对抗所有权人</td><td>债权，仅约束合同相对方</td></tr>
+<tr><td>判例</td><td>极少（2021 年才设立，且多调解结案）</td><td>较多</td></tr>
+<tr><td>典型</td><td>—</td><td>(2024)京01民终12542（换锁排除妨害）、(2025)云2626民初2272（附条件居住权有效）</td></tr>
+</tbody></table>
+<p><strong>注意</strong>：(2024)川01民终26156 明确&quot;<strong>未办理居住权登记，居住权不成立</strong>&quot;。所以协议约定的&quot;居住权&quot;，判决书里常写成&quot;居住使用权利&quot;&quot;居住权益&quot;，不写&quot;居住权&quot;。</p>
+<h3>七、除斥期 vs 诉讼时效</h3>
+<table><thead><tr><th></th><th>除斥期</th><th>诉讼时效</th></tr></thead><tbody>
+<tr><td>性质</td><td>权利存续期间</td><td>胜诉权抗辩</td></tr>
+<tr><td>能否中断中止</td><td><strong>不能</strong></td><td>能</td></tr>
+<tr><td>撤销权</td><td>1 年（知道或应当知道起）、5 年（行为发生起）</td><td>—</td></tr>
+</tbody></table>
+<p><strong>检索特点</strong>：除斥期只在&quot;<strong>超期</strong>&quot;时成为争点。未超期的案子，法院直接判撤销，不会专门论述除斥期。</p>
+<p>所以搜&quot;未超期、判决撤销&quot;永远搜不到——那类判决不说这个事。要搜&quot;超过除斥期、撤销权消灭&quot;。</p>
+<h3>八、赡养费 vs 遗弃罪</h3>
+<table><thead><tr><th></th><th>赡养费</th><th>遗弃罪</th></tr></thead><tbody>
+<tr><td>程序</td><td>民事诉讼</td><td>刑事公诉</td></tr>
+<tr><td>判项</td><td>每月给付×元、定期探望</td><td>有期徒刑/缓刑</td></tr>
+<tr><td>法条</td><td>《民法典》第 1067 条</td><td>《刑法》第 261 条</td></tr>
+</tbody></table>
+<p><strong>关键</strong>：民事判决<strong>不会</strong>认定&quot;遗弃&quot;。要&quot;追究遗弃责任&quot;，只能找刑事判决。</p>
+<p>D 列写&quot;追究遗弃老人的法律责任，强制执行赡养义务&quot;时，是两条案例。</p>
+<h3>九、公益诉讼 vs 私益诉讼</h3>
+<table><thead><tr><th></th><th>环境民事公益诉讼</th><th>普通民事侵权</th></tr></thead><tbody>
+<tr><td>原告</td><td>检察机关、环保组织、省级市政府</td><td>受害人</td></tr>
+<tr><td>请求</td><td>停止侵害、修复生态、赔礼道歉</td><td>赔偿损失</td></tr>
+<tr><td>判项特点</td><td>&quot;赔偿生态修复费用&quot;&quot;公开赔礼道歉&quot;</td><td>&quot;赔偿××元&quot;</td></tr>
+</tbody></table>
+<p>写&quot;依法支持检察机关提起公益诉讼&quot;这条规则时，案例必须体现<strong>检察机关原告主体适格</strong>的论述，普通侵权案不行。</p>
+<h3>十、行政处罚 vs 行政强制 vs 行政命令</h3>
+<table><thead><tr><th></th><th>示例</th><th>可诉性</th></tr></thead><tbody>
+<tr><td>行政处罚</td><td>罚款、吊销许可证、行政拘留</td><td>可诉</td></tr>
+<tr><td>行政强制</td><td>查封、扣押、强制拆除</td><td>可诉</td></tr>
+<tr><td>行政命令</td><td>责令停产停业、责令改正</td><td>可诉，但常被误认为&quot;通知&quot;</td></tr>
+</tbody></table>
+<p><strong>易错</strong>：县政府发的&quot;停采停产通告&quot;，当事人常以为是抽象行政行为（不可诉），但法院认定其<strong>直接限制特定企业经营自主权</strong>，属可诉的具体行政行为。见 (2018)冀01行初173号。</p>
+<h3>使用方法</h3>
+<p>每条规则对完案例，过一遍这张表，确认：</p>
+<ol>
+<li>用的是&quot;补偿&quot;还是&quot;赔偿&quot;？法条对不对？</li>
+<li>判的是&quot;撤销&quot;还是&quot;确认违法&quot;？赔偿配的是哪个入口？</li>
+<li>行为定性是&quot;撤回&quot;&quot;撤销&quot;还是&quot;吊销&quot;？</li>
+<li>责任类型分清了没有？行政、民事、刑事是不是混在一句里了？</li>
+</ol>
+<p>有一个答不上来，就回去改。</p>
+<hr>
+<h1>第七部分　输出模板</h1>
+<h2>输出模板</h2>
+<p>每一行按七段式记录。<strong>不用简化版</strong>，客户会照着核。</p>
+<pre><code>## 行 {row}
+
+**D 列**：{正向特征原文}
+**E 列**：{改写正向特征原文}
+
+### 一、初跑
+
+**检索用句（原文）**：{E 列原句或第一次用的句子}
+
+**检索（元典）**：{N} 条——{案号}（{相关度}，{一句话内容}）、…
+
+**初跑判定**：✅／△／❌　{一句话说明为什么}
+
+### 二、改写
+
+**E 列改写**：
+&gt; {改写后的句子}
+
+**改动说明**：
+- 「{原表述}」→「{新表述}」：{为什么改}
+- {逐处说明}
+
+### 三、改写后跑
+
+**检索（元典）**：{N} 条——{案号}（{相关度}）、…
+
+{如果没改写，写&quot;不需改写&quot;并说明原因}
+
+### 四、复核（两个对象）
+
+#### 复核一：{案号}
+
+{法院全称}，{裁判日期}，{结果类型}
+
+**本院认为原文**：
+&gt; {直接引原文，加粗关键句}
+
+#### 复核二：{案号}
+
+…
+
+### 五、判定
+
+**✅／△／❌　{一句话结论}**
+
+{如果是 △ 或 ❌，写清缺什么、为什么缺}
+
+**E 列改写（定稿）**：
+&gt; {最终写入 E 列的句子}
+
+**一处要注明**：{与 D 列的差异、术语区别、主体差异等}</code></pre>
+<h3>简写规则</h3>
+<ul>
+<li>同一行 <strong>第二轮</strong> 起可以压缩（客户已看过第一轮的完整结构）</li>
+<li>但<strong>五个一组</strong>汇报时，每组至少第一条要完整，其余可压缩</li>
+<li><strong>❌ 行</strong>不压缩，因为客户一定会问原因</li>
+</ul>
+<h3>判定符号</h3>
+<table><thead><tr><th>符号</th><th>含义</th><th>记录要求</th></tr></thead><tbody>
+<tr><td>✅</td><td>覆盖 D 列主要要件</td><td>可以不写差异</td></tr>
+<tr><td>△</td><td>部分覆盖</td><td><strong>必须</strong>写明缺哪个要件、为什么缺</td></tr>
+<tr><td>❌</td><td>无样本</td><td><strong>必须</strong>归类（见 04）并给一句可验证的判断</td></tr>
+</tbody></table>
+<h3>负向特征记录模板（七段式·负向）</h3>
+<pre><code>## 行 {row}（负向）
+
+**I 列**：{负向特征原文}
+**J 列（原）**：{改写负向特征原文，空则写&quot;空&quot;}
+**M 列**：{客户原负向案例}　**N 列批注**：{客户反馈}
+
+### 一、定反派
+
+**反派是谁**：{行政机关／用人单位／平台／原告／被告／一审法院}
+**载体类型**：甲 抗辩型／乙 行为型／丙 裁判型
+**他做的事**：{案情里的具体行为，不是他的措辞}
+**他给的理由（包装）**：{当事人怎么正当化自己的}
+**对应 I 列哪个要件**：{逐项列}
+
+### 二、初跑
+
+**检索用句（原文）**：I 列原句
+
+**检索**：{N} 条——{案号}（{相关度}，{一句话内容}）、…
+
+**初跑判定**：为什么没命中——是词不对（要换事实语），还是方向不对（要换主体）
+
+### 三、换脸改写
+
+**J 列改写**：
+&gt; {把 I 列规范语换成判决书事实语的检索句}
+
+**改动说明**：
+- 「{规范语}」→「{事实语}」：判决书不会用 I 列的原词
+- {主体落点说明：检索站在反派一侧，不是站在权利人一侧}
+
+### 四、改写后跑
+
+**检索**：{N} 条——{案号}（{相关度}）、…
+
+### 五、复核（两个对象）
+
+#### 复核一：{案号}
+
+{法院全称}，{裁判日期}
+
+**判项**：{驳回原告诉请／维持行政行为／驳回上诉／改判／撤销原判}
+
+**反派在判决书里的位置**：在&quot;XX辩称&quot;（甲）／在查明事实（乙）／在&quot;原审认为&quot;（丙）
+
+**本院认为原文**：
+&gt; {引原文，加粗法院否定反派的那句}
+
+**否定方式判定**：法院**明确否定**其合法性（✅）／仅以&quot;证据不足&quot;驳回（△）／法院**支持**了它（❌）
+
+#### 复核二：…
+
+### 六、判定
+
+**✅ 负向成立／△ 弱负向／❌ 不成立**
+
+### 七、L 列（关联原因）
+
+&gt; {反派是谁、做了什么，对应 I 列哪个要件}——{法院在哪一段怎么否定的，引原文关键词 8–20 字}——{批驳价值}
+
+**J 与 K 的对应情况**：完全对应／部分对应（差在{哪个要件}）／对应不上（原因：{I 列措辞在裁判文书中无对应语汇／该要件法院未审}）</code></pre>
+<h4>负向模板与正向的五处差别</h4>
+<ol>
+<li><strong>多一段&quot;定反派&quot;</strong>（第一段）——先确定反派是谁、属哪种载体，否则检索没有落点</li>
+<li><strong>第七段是 L 列，不是判定</strong>——L 是必填列，只给判定等于没做完</li>
+<li><strong>多一行&quot;J 与 K 的对应情况&quot;</strong>——对应不上要明确指出来，不能含混</li>
+<li><strong>判项要单列</strong>——甲型看&quot;驳回&quot;，乙型看&quot;认定违法&quot;，丙型看&quot;改判&quot;，判项比说理更直接</li>
+<li><strong>引文要标明位置</strong>——反派在&quot;辩称&quot;里和在&quot;本院认为&quot;里，性质完全不同</li>
+</ol>
+<h3>复核数量的底线</h3>
+<p><strong>每行至少核两个案例。</strong> 即使第一个就完美命中，也要找第二个作备选——因为客户会去法信逐个搜，第一个搜不到还有第二个。</p>
+<p>只有一个可用案例时，说明&quot;该行仅命中一条，无备选&quot;。</p>
+<h3>引文规范</h3>
+<p><strong>只引&quot;本院认为&quot;或&quot;裁判要旨&quot;的原文</strong>，不引元典的&quot;总结&quot;字段。</p>
+<p>元典的&quot;总结&quot;是二次加工的，措辞可能和判决书不同。客户拿着去法信核对会对不上。</p>
+<p>引文加粗关键句，一般 2–4 处。</p>
+<h3>写入后的确认</h3>
+<p>回读一次，确认三件事：</p>
+<ol>
+<li>E 列是改写句（不是原句，也不是空）</li>
+<li>F 列是半角括号的案号</li>
+<li>没有被意外覆盖的其他列</li>
+</ol>
+<pre><code>lark-cli sheets +csv-get --url &quot;&lt;URL&gt;&quot; --sheet-id &lt;id&gt; --range &quot;E{row}:F{row}&quot; --as user</code></pre>
+<hr>
+<h1>第八部分　负向特征案例（核心）</h1>
+<h2>负向特征案例</h2>
+<p><strong>这一份讲的是&quot;反派&quot;怎么找、怎么判、怎么写。</strong></p>
+<h3>零、一句话</h3>
+<p>种子规则是抽象的应然命题，比如&quot;行政机关不得越职干预企业合法投资经营&quot;。<strong>法官不会在判决书里写&quot;我允许越职干预&quot;</strong>——那是自认违法，写不出来。</p>
+<p>所以负向特征在裁判文书里的存在形式，不是&quot;法院主张了反面命题&quot;，而是：</p>
+<blockquote><strong>一个违背种子规则的主体、主张或行为，被摆在了判决书里，通常还伴随法院对它的否定。</strong></blockquote>
+<p>我们要找的不是&quot;法院判错的判决&quot;，而是<strong>&quot;判决书里被写出来的那个反派&quot;</strong>。找到反派，才有司法说理可讲：&quot;这种做法，法院不支持。&quot;</p>
+<h3>一、反派的三副面孔</h3>
+<p>负向特征的载体不限于法院，原告、被告、行政机关、一审法院都可能承载。</p>
+<table><thead><tr><th>类型</th><th>谁在违背种子规则</th><th>判决书里的位置</th><th>标志句</th><th>批驳力度</th></tr></thead><tbody>
+<tr><td><strong>甲 主张型</strong></td><td>原告／被告／上诉人</td><td>&quot;XX诉称&quot;&quot;XX辩称&quot;&quot;XX上诉称&quot;</td><td>&quot;该主张不能成立&quot;&quot;本院不予支持&quot;&quot;于法无据&quot;</td><td>中</td></tr>
+<tr><td><strong>乙 行为型</strong></td><td>行政机关、用人单位、平台、经营者</td><td>查明事实 ＋ 本院认为</td><td>&quot;……的行为违法&quot;&quot;不符合……规定&quot;&quot;构成滥用&quot;</td><td>强</td></tr>
+<tr><td><strong>丙 裁判型</strong></td><td>一审法院（原审）</td><td>二审／再审&quot;本院认为&quot;</td><td>&quot;原审认定错误&quot;&quot;适用法律错误&quot;&quot;撤销原判、改判&quot;</td><td><strong>最强</strong></td></tr>
+<tr><td><strong>丁 生效裁判型</strong></td><td>生效判决本身</td><td>判决主文</td><td>判决实际支持了反面立场，且未被纠正</td><td>慎用</td></tr>
+</tbody></table>
+<p><strong>甲型</strong>是最常见的一类：当事人提出一个违背种子规则的主张，法院把它驳掉。&quot;不管原告、被告还是法官，只要他们不太想适用这条规则，找出来都可以。&quot;</p>
+<p><strong>乙型</strong>是案情本身符合负向特征：行政机关确实越权了、平台确实纵容刷单了、用人单位确实体罚员工了，法院对这个行为作出否定评价。这类判决的价值在于——<strong>反面行为真实发生过，并被司法否定</strong>。</p>
+<p><strong>丙型</strong>是用户特别指出的情形：一审认为行政机关的做法正确（即支持了干预），二审改判。此时<strong>负向载体是一审的认定</strong>，正向载体是二审的纠正。一份案子，两个方向的内容都有。</p>
+<p><strong>丁型</strong>极少，且不宜作 K：没有&quot;打倒&quot;的动作，只有&quot;反派赢了&quot;，拿去做宣传素材反而是反效果。仅当客户明确要&quot;实务中的错误做法&quot;时才用，且 L 必须写明。</p>
+<h4>一条贯穿四种类型的识别规则：看行为，不看话术</h4>
+<p><strong>当事人不会自认&quot;我在搞所有制歧视&quot;&quot;我在越权干预&quot;。</strong> 他会换一套正当化理由：</p>
+<table><thead><tr><th>I 列（负向特征）</th><th>当事人的说法（包装）</th><th>真正要做的事（行为）</th></tr></thead><tbody>
+<tr><td>对不同所有制主体适用差异化保护标准</td><td>&quot;本项目专业性强，限定国有企业是为保障履约能力&quot;</td><td>招标文件里写了&quot;投标人须为国有企业&quot;</td></tr>
+<tr><td>允许行政机关超越职权干预企业经营</td><td>&quot;这是行业规范管理，属于内部指导&quot;</td><td>发了通告，要求企业不得转让、不得更名</td></tr>
+<tr><td>以监管需要为由随意吊销许可</td><td>&quot;该企业不符合行业清理的政策要求&quot;</td><td>一刀切注销，未逐户审查</td></tr>
+</tbody></table>
+<p>所以<strong>反派的落点永远是&quot;行为&quot;，不是&quot;主张的措辞&quot;</strong>。识别分两步：</p>
+<ol>
+<li><strong>先看案情</strong>：案件事实里，谁做了什么？这个&quot;做了什么&quot;是不是正好落在 I 列？</li>
+<li><strong>再看话术</strong>：他给这个行为找了什么理由？法院有没有采纳这个理由？</li>
+</ol>
+<p>法院的否定通常也不是直接说&quot;你歧视&quot;，而是说&quot;<strong>该理由不能成立</strong>&quot;&quot;<strong>缺乏法律依据</strong>&quot;。因此 L 列必须做这层桥接：</p>
+<blockquote>当事人以&quot;{包装理由}&quot;为由抗辩，但其行为实质是 I 列所说的&quot;{负向行为}&quot;；法院认定&quot;{包装理由}&quot;不能成立／该行为违法。</blockquote>
+<p><strong>这一步不做，L 就会写成&quot;该案体现了负向特征&quot;，客户看不出你到底有没有读懂。</strong></p>
+<h3>二、为什么正向和负向不是硬币两面</h3>
+<p>这一点容易搞错，直接影响检索思路。</p>
+<ul>
+<li><strong>正向</strong> = 法院正面说&quot;应当 X&quot;</li>
+<li><strong>负向</strong> = 法院说&quot;某人做的 Y 不行&quot;</li>
+</ul>
+<p>X 和 Y 不是逻辑上的否定关系，而是<strong>同一规则的两种独立证据</strong>。所以：</p>
+<ol>
+<li>同一份判决可能同时具备正向段落和负向段落。比如法院否定行政机关的越权行为——既是正向的&quot;法院制止干预&quot;，也是负向的&quot;行政机关越权&quot;这个反派。</li>
+<li>填表时<strong>优先分别找不同案例</strong>（客户在 266 行批注过&quot;正负向案例使用的同一个，建议替换&quot;）。</li>
+<li>确实只能找到同一份时，可以两边都用，但 <strong>L 必须注明&quot;与 F 列同一案号，正向段落为……，负向段落为……&quot;</strong>。</li>
+</ol>
+<h3>三、判定三分</h3>
+<table><thead><tr><th>判定</th><th>含义</th><th>处理</th></tr></thead><tbody>
+<tr><td><strong>✅ 负向成立</strong></td><td>判决记载了反派（主张／行为／裁判），且法院<strong>明确否定其合法性</strong>（或二审纠正）</td><td>填 K，L 三段齐全</td></tr>
+<tr><td><strong>△ 弱负向</strong></td><td>反派存在，但法院仅以&quot;<strong>证据不足</strong>&quot;&quot;程序瑕疵&quot;驳回，<strong>未正面否定其合法性</strong></td><td>可填 K，L 必须注明&quot;系举证不能，非合法性否定&quot;</td></tr>
+<tr><td><strong>❌ 不成立</strong></td><td>判决无该内容；或法院支持了它且未被纠正（且不属一审已改判的情形）</td><td>不填，按 <code>04</code> 归类说明</td></tr>
+</tbody></table>
+<p><strong>△ 与 ✅ 的分界</strong>：当事人说&quot;我有权以监管需要吊销许可&quot;，法院说&quot;你没举证证明存在监管需要&quot;——这是没证明，不是不该。这种拿去做批驳，容易被反问&quot;法院又没说她不对&quot;。</p>
+<p><strong>一个必须单独报的情况</strong>：<strong>J 改写后与 K 对应不上</strong>。此时不能硬填，要在回复里明确指出差在哪、为什么对不上——是 I 列措辞与判决语汇不同，还是该要件在裁判文书中根本不存在。这条是用户的明确要求。</p>
+<h3>四、检索公式</h3>
+<h4>公式 1　先问&quot;谁会这么干&quot;，按主体反推</h4>
+<p>I 列写的是错误立场，但检索要落在<strong>提出这个立场的人</strong>身上。</p>
+<table><thead><tr><th>I 列</th><th>反派是谁</th><th>检索落点</th></tr></thead><tbody>
+<tr><td>以监管需要为由随意吊销许可</td><td>行政机关</td><td>行政机关 吊销 许可 监管需要 原告主张 不予支持</td></tr>
+<tr><td>强制员工做有损人格的事</td><td>用人单位</td><td>用人单位 体罚 员工 侵犯人身权利 违法</td></tr>
+<tr><td>平台纵容刷单</td><td>电商平台</td><td>平台 刷单 虚假评价 行政处罚 法院维持</td></tr>
+<tr><td>以户籍设入学门槛</td><td>教育部门</td><td>教育局 户籍 入学 统筹安排 驳回原告诉请</td></tr>
+</tbody></table>
+<p>正向检索站在权利人一侧（&quot;我被侵害&quot;）；负向检索站在<strong>反派一侧</strong>（&quot;他这么干了&quot;）。</p>
+<h4>公式 2　把抽象表述换成行为形态</h4>
+<p>I 列是规范语，判决书是事实语。直接用 I 列的原词，往往检索不到。</p>
+<table><thead><tr><th>I 列（规范语）</th><th>判决书会写的（事实语）</th></tr></thead><tbody>
+<tr><td>允许越职干预企业合法投资经营</td><td>县政府发布通告 要求持证矿山企业不得买卖、转让、更名</td></tr>
+<tr><td>以监管需要为由随意吊销许可</td><td>开展行业清理 将某类企业许可证一律注销</td></tr>
+<tr><td>强迫员工违背人格尊严</td><td>未完成业绩 罚跑十公里 爬行 28 层</td></tr>
+<tr><td>煽动民族歧视</td><td>发布侮辱回族饮食习俗的视频 引发聚集抗议</td></tr>
+</tbody></table>
+<p><strong>换不出事实形态，就等于没检索。</strong></p>
+<h4>公式 3　I 列关键词 ＋ 否定语（找甲型）</h4>
+<p>常用否定语：<code>不予支持</code>、<code>不能成立</code>、<code>于法无据</code>、<code>缺乏事实和法律依据</code>、<code>不予采纳</code>、<code>抗辩理由不成立</code>、<code>不予准许</code>。</p>
+<p>句式：<strong>[主体] + [行为] + [否定语]</strong></p>
+<h4>公式 4　I 列关键词 ＋ 纠正语（找丙型）</h4>
+<p>加 <code>撤销原判</code>、<code>改判</code>、<code>原审认定错误</code>、<code>适用法律错误</code>、<code>发回重审</code>，锁定&quot;一审支持、二审纠正&quot;的案子。</p>
+<p>这类判决一次给两样东西：错误认定（一审的）＋ 法院否定（二审说理），是<strong>最强的负向素材</strong>。</p>
+<h4>公式 5　先捞否定段，再回溯主张</h4>
+<p>有时直接搜 I 列搜不到，就搜否定句式捞一批判决，再从里面挑&quot;被否定的那个主张正好是 I 列&quot;的。</p>
+<h3>五、L 列怎么写</h3>
+<p>K 有值，L 必填。<strong>L 是负向流水线独有的列，也是客户判断有没有真读懂的地方。</strong></p>
+<h4>三段式</h4>
+<ol>
+<li><strong>反派是谁、做了什么</strong>——对应 I 列哪个要件</li>
+<li><strong>法院在哪一段怎么否定的</strong>——引&quot;本院认为&quot;原文关键词（8–20 字），不是概括</li>
+<li><strong>批驳价值</strong>——这段为什么能用来宣传种子规则</li>
+</ol>
+<h4>合格示例（乙型）</h4>
+<blockquote>某县政府发布《停采停产通告》，要求全县持证矿山企业不得买卖、转让、出租、抵押，不得变更法人及企业名称——即 I 列&quot;允许行政机关超越职权干预企业合法投资经营&quot;的反派。法院认定该通告&quot;明显限制、剥夺、侵害了相关企业的经营自主权，是违法的行为&quot;，判决确认违法。批驳价值：行政机关以&quot;行业管理&quot;为名限制企业产权，法院直接认定越权，可用于说明经营自主权不受非法干预。</blockquote>
+<h4>合格示例（丙型）</h4>
+<blockquote>用人单位规定未完成业绩的主管须爬行 28 层、罚跑十公里，一审未否定该制度——即 I 列&quot;以企业文化为由支持用人单位对员工实施有损人格尊严的强制安排&quot;的反派。二审认定该措施&quot;侵犯劳动者的人身权利&quot;，改判支持劳动者被迫解除的经济补偿。批驳价值：连一审都曾认可此类&quot;企业文化&quot;，说明该错误有代表性；二审的纠正说理可直接引用。</blockquote>
+<h4>不合格示例</h4>
+<blockquote>❌ 该案例符合负向特征。<br>❌ 法院不支持这种做法。<br>❌ 案例体现了负向特征，建议采用。<br>❌ 只写&quot;一审认定错误&quot;，不写错在哪、也不引二审的纠正句。</blockquote>
+<h3>六、六个陷阱</h3>
+<p><strong>一、只找&quot;法院判错的判决&quot;。</strong></p>
+<p>方向错，且几乎找不到。绝大多数负向特征是<strong>被驳掉的那一段</strong>，不是&quot;没被驳掉的判决&quot;。</p>
+<p><strong>二、把&quot;当事人主张&quot;当成&quot;法院认定&quot;。</strong></p>
+<p>判决书里&quot;原告诉称……&quot;和&quot;本院认为……&quot;是两段。负向载体可以是被驳的主张，但引用时必须落在<strong>法院的否定段</strong>，不能把当事人的话当成法院的话。</p>
+<p><strong>三、把&quot;证据不足&quot;当成&quot;合法性否定&quot;。</strong></p>
+<p>两者批驳力度不同，L 必须写清是哪一种。</p>
+<p><strong>四、一审判决单独引用。</strong></p>
+<p>一审支持负向内容、二审已改判的，一审判决<strong>已被撤销</strong>，单独引用无效。引二审，或两条并列并注明&quot;一审已撤销&quot;。</p>
+<p><strong>五、与正向撞号却不说明。</strong></p>
+<p>同一份判决两边都用时，L 不注明，客户会当成没做功课（266 行就是这么被打回的）。</p>
+<p><strong>六、J 与 K 对不上还硬填。</strong></p>
+<p>I 列要的是&quot;以监管需要为由随意吊销&quot;，案例里只有&quot;未履行听证程序&quot;——这不是同一个要件。必须指出差异，不能含混过去。</p>
+<h3>七、与正向的边界</h3>
+<table><thead><tr><th></th><th>正向（F）</th><th>负向（K）</th></tr></thead><tbody>
+<tr><td>找什么</td><td>法院<strong>正面确立</strong>规则的那段</td><td>判决书里<strong>被写出来的反派</strong>（主张／行为／裁判）</td></tr>
+<tr><td>回答的问题</td><td>这条规则有没有判例支撑</td><td>违背这条规则的做法，有没有被法院驳过</td></tr>
+<tr><td>用途</td><td>证明规则成立</td><td>宣传时用来批驳</td></tr>
+<tr><td>判定</td><td>✅／△／❌</td><td>✅／△／❌</td></tr>
+</tbody></table>
+<p>同一判决可能两边都沾。判断标准：<strong>这段内容是&quot;立&quot;还是&quot;破&quot;？</strong></p>
+<ul>
+<li>立（正面讲规则应当如何）→ 正向</li>
+<li>破（针对某个主张／行为／裁判说它不成立）→ 负向</li>
+</ul>
+<p><strong>但两者不是镜像</strong>：正向不必对应负向，负向也不必对应正向，各自独立地说明种子规则。</p>
+<hr>
+<h1>第九部分　交付前验收清单</h1>
+<h2>验收清单</h2>
+<p>交付前逐项过。任何一项不通过，不能交。</p>
+<h3>一、格式类</h3>
+<ul class="check">
+<li>☐ F 列所有案号<strong>半角括号</strong> <code>(2021)浙0192民初5426号</code></li>
+<li>☐ 案号完整，无缺字（如&quot;（2025）浙04行终号&quot;缺数字的要补或换）</li>
+<li>☐ E 列非空，且是改写句或原句，不是&quot;0&quot;、不是旧值</li>
+<li>☐ 双句双案的，F 列用分号连接，格式统一</li>
+</ul>
+<h3>二、年份类</h3>
+<ul class="check">
+<li>☐ <strong>无当年案号</strong>（案号年份 ≠ 当前年份）</li>
+<li>☐ 案号 2025、判决日期 2026 的，确认可用</li>
+<li>☐ 边界情况（如案号 2024、判决 2026）单独标注</li>
+</ul>
+<h3>三、覆盖类</h3>
+<ul class="check">
+<li>☐ 每个被覆盖的 F 列原有值，都在回复里列出了原值</li>
+<li>☐ 覆盖前读过 H 列批注</li>
+<li>☐ 判断过批注指向 F 还是 G，不确定的已发问</li>
+<li>☐ &quot;查找不到&quot;的批注，先用法宝核过，不盲目换</li>
+</ul>
+<h3>四、内容类</h3>
+<ul class="check">
+<li>☐ 每行至少两个复核对象</li>
+<li>☐ 引文出自&quot;本院认为&quot;或&quot;裁判要旨&quot;原文，不是元典总结</li>
+<li>☐ 引文加粗了关键句</li>
+<li>☐ 判定符号与内容一致（△ 的行写明了缺口）</li>
+<li>☐ ❌ 的行归入四类之一并给了可验证的判断</li>
+</ul>
+<h3>五、术语类（重点）</h3>
+<p>逐行对照 <code>05-易混概念对照.md</code>：</p>
+<ul class="check">
+<li>☐ 补偿／赔偿用对：合法撤回→补偿，违法撤销→赔偿</li>
+<li>☐ 撤销／确认违法／确认无效分清</li>
+<li>☐ 撤回／撤销／吊销／注销分清（客户常把&quot;吊销&quot;写成&quot;撤销&quot;）</li>
+<li>☐ 行政／民事／刑事／公益诉讼责任没混在一句</li>
+<li>☐ 组织煽动 vs 单纯发布，用词对得上案例</li>
+<li>☐ 登记居住权 vs 协议居住权，没混</li>
+<li>☐ 除斥期 vs 诉讼时效，没混</li>
+<li>☐ 赡养费 vs 遗弃罪，分属民刑</li>
+</ul>
+<h3>六、一致性类</h3>
+<ul class="check">
+<li>☐ F 列案号与 G 列不重复（客户批注&quot;正负向用同一个&quot;就是这个意思）</li>
+<li>☐ E 列改写句与 F 列案例事实相符（不能 E 写&quot;围墙圈占&quot;、F 填&quot;房屋占用&quot;而不说明）</li>
+<li>☐ 同一案号没在多行重复使用（除确有通用性并说明）</li>
+</ul>
+<h3>七、交付说明类</h3>
+<ul class="check">
+<li>☐ 给出完成行数／剩余行数</li>
+<li>☐ 列出所有 ✅／△／❌ 的数量和行号</li>
+<li>☐ 列出待客户决定的事项（如&quot;两条案例只能填一条，请你定&quot;）</li>
+<li>☐ 列出需要补注的（终审案号、再审案号）</li>
+<li>☐ 给出人工核查建议（哪些行优先核、怎么核）</li>
+</ul>
+<h3>八、负向流水线专项（J／K／L）</h3>
+<ul class="check">
+<li>☐ 已确定<strong>反派是谁</strong>（当事人／行政机关等单位／一审法院），并标明载体类型（甲主张／乙行为／丙裁判）</li>
+<li>☐ J 列非空，且把 I 列的<strong>规范语换成了判决书会写的事实语</strong>，不是把 I 列原话抄一遍</li>
+<li>☐ K 列案号半角、无当年案号、无缺字（同正向标准）</li>
+<li>☐ <strong>L 列非空</strong>，三段齐全：反派是谁做了什么／法院怎么否定（引否定句＋标明位置）／批驳价值</li>
+<li>☐ <strong>L 列写了&quot;J 与 K 的对应情况&quot;</strong>；对应不上的已明确指出差在哪个要件、为什么</li>
+<li>☐ L 列引了<strong>否定句原文</strong>，不是概括</li>
+<li>☐ 判定 ✅ 的，已确认判决<strong>记载了该反派</strong>且法院<strong>明确否定其合法性</strong>（或二审纠正）</li>
+<li>☐ 判定 △ 的，已注明&quot;仅以证据不足驳回、未正面否定&quot;，让客户能判断素材强度</li>
+<li>☐ 丙型（一审支持、二审改判）的，K 填的是<strong>二审</strong>案号，未单独引用已被撤销的一审</li>
+<li>☐ 同一案号两边都用的，L 已注明&quot;与 F 同一案号&quot;并分列正向／负向段落</li>
+<li>☐ K 判&quot;0&quot;的，写清了属于哪一类：无该反派／法院支持且未纠正／只在决定书里／仅举证不能（应为 △ 而非 0）</li>
+</ul>
+<h3>一个自查动作</h3>
+<p>交付前跑一遍体检脚本：</p>
+<pre><code>## 正向 F 列
+python3 ~/.workbuddy/skills/legal-case-matching/scripts/check_f_column.py \
+  --url &quot;&lt;飞书URL&gt;&quot; --sheet-id &lt;id&gt; --col F
+
+## 负向 K 列
+python3 ~/.workbuddy/skills/legal-case-matching/scripts/check_f_column.py \
+  --url &quot;&lt;飞书URL&gt;&quot; --sheet-id &lt;id&gt; --col K</code></pre>
+<p>它会列出：全角括号、当年案号、疑似缺字的案号、为空或&quot;0&quot;的行。<strong>F 与 K 都要跑。</strong></p>
+<p>不通过的项目，逐条修完再交。</p>
+<hr>
+<h1>附录　体检脚本</h1>
+<p><code>scripts/check_f_column.py</code> 用于批量检查 F（正向）或 K（负向）列，逐项报出：全角括号、当年案号、疑似缺字、为空或只写&quot;0&quot;的行。</p>
+<pre><code>python3 scripts/check_f_column.py --url &quot;&lt;飞书表格URL&gt;&quot; --sheet-id &lt;sheet_id&gt; --col F
+python3 scripts/check_f_column.py --url &quot;&lt;飞书表格URL&gt;&quot; --sheet-id &lt;sheet_id&gt; --col K</code></pre>
+<p>完整脚本见仓库 <code>scripts/check_f_column.py</code>。</p>
+<hr>
+<p><strong>许可</strong>：MIT，覆盖本文档与脚本，不含任何裁判文书原文。</p>
+<p><strong>免责</strong>：不构成法律意见，案例引用须以原始裁判文书为准。</p>
+</div></body></html>
